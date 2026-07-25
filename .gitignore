@@ -1,0 +1,35 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# React Native / Metro
+.expo/
+.expo-shared/
+dist/
+web-build/
+*.jsbundle
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/.cxx/
+android/app/.cxx/
+android/local.properties
+*.keystore
+!debug.keystore
+
+# iOS
+ios/build/
+ios/Pods/
+ios/*.xcworkspace/xcuserdata/
+
+# Nested RN init shell (redundant — real project is at root)
+vidyarthimitraepaper/
+
+# Misc
+.DS_Store
+*.log
+.env.local
+coverage/

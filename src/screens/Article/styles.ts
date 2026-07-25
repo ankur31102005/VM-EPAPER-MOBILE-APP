@@ -1,0 +1,65 @@
+import { StyleSheet } from 'react-native';
+import type { AppTheme } from '@theme/index';
+
+export const createStyles = (t: AppTheme) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: t.colors.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: t.spacing.md,
+      paddingBottom: t.spacing.md,
+      backgroundColor: t.colors.surface,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: t.colors.border,
+    },
+    headerTitle: {
+      fontSize: t.typography.titleMedium.fontSize,
+      fontWeight: t.fontWeight.semibold,
+      color: t.colors.textPrimary,
+    },
+    iconBtn: { padding: t.spacing.xs, minWidth: 40, alignItems: 'center' },
+    headerActions: { flexDirection: 'row', alignItems: 'center' },
+    loadingBody: { padding: t.spacing.lg, gap: t.spacing.md },
+    content: { padding: t.spacing.lg, paddingBottom: t.spacing.huge, gap: t.spacing.md },
+    hero: { width: '100%', height: 210 },
+    metaRow: { flexDirection: 'row', alignItems: 'center', gap: t.spacing.sm },
+    categoryChip: {
+      paddingHorizontal: t.spacing.md,
+      paddingVertical: t.spacing.xxs + 2,
+      borderRadius: t.radius.pill,
+    },
+    categoryText: { fontSize: t.typography.label.fontSize, fontWeight: t.fontWeight.bold },
+    metaText: { fontSize: t.typography.bodySmall.fontSize, color: t.colors.textSecondary, flexShrink: 1 },
+    title: {
+      fontSize: t.typography.headlineLarge.fontSize,
+      lineHeight: 32,
+      fontWeight: t.fontWeight.bold,
+      color: t.colors.textPrimary,
+    },
+    author: { fontSize: t.typography.bodyMedium.fontSize, color: t.colors.textSecondary },
+    toolbar: { flexDirection: 'row', gap: t.spacing.sm, marginTop: t.spacing.xs },
+    tool: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: t.spacing.xs + 2,
+      paddingVertical: t.spacing.md,
+      paddingHorizontal: t.spacing.md,
+      borderRadius: t.radius.md,
+      flex: 1,
+    },
+    toolOutline: { backgroundColor: 'transparent', borderWidth: 1.5 },
+    toolText: { fontSize: t.typography.bodySmall.fontSize, fontWeight: t.fontWeight.bold },
+    secondaryRow: { flexDirection: 'row', flexWrap: 'wrap', gap: t.spacing.lg, alignItems: 'center' },
+    linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    linkText: { fontSize: t.typography.bodySmall.fontSize, fontWeight: t.fontWeight.semibold },
+    status: { fontSize: t.typography.bodySmall.fontSize, color: t.colors.textSecondary, fontStyle: 'italic' },
+    body: {
+      fontSize: t.typography.bodyLarge.fontSize,
+      lineHeight: 26,
+      color: t.colors.textPrimary,
+      marginTop: t.spacing.xs,
+    },
+  });
