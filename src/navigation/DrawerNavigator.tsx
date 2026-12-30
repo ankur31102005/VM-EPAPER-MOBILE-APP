@@ -4,6 +4,7 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { ROUTES } from '@constants/routes';
 import { HomeStack } from './HomeStack';
 import { DrawerContent } from './DrawerContent';
+import { LatestNewsScreen } from '@screens/LatestNews/LatestNewsScreen';
 import { DownloadsScreen } from '@screens/Downloads/DownloadsScreen';
 import { BookmarksScreen } from '@screens/Bookmarks/BookmarksScreen';
 import { ProfileScreen } from '@screens/Profile/ProfileScreen';
@@ -19,6 +20,7 @@ export const DrawerNavigator: React.FC = () => (
     drawerContent={props => <DrawerContent {...props} />}
     screenOptions={{ headerShown: false, drawerType: 'front' }}>
     <Drawer.Screen name="HomeStack" component={HomeStack} />
+    <Drawer.Screen name={ROUTES.LatestNews} component={LatestNewsScreen} />
     <Drawer.Screen name={ROUTES.Downloads} component={DownloadsScreen} />
     <Drawer.Screen name={ROUTES.Bookmarks} component={BookmarksScreen} />
     <Drawer.Screen name={ROUTES.Notifications} component={NotificationsScreen} />

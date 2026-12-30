@@ -36,6 +36,11 @@ export async function initMessaging(): Promise<string | undefined> {
     await messaging().requestPermission();
     const token = await messaging().getToken().catch(() => undefined);
 
+    // Subscribe every install to the broadcast topic. The backend just sends
+    // one push to this topic when a new edition is uploaded — no per-device
+    // token storage needed.
+    await messaging().subscribeToTopic('new_edition').catch(() => {});
+
     messaging().onMessage(storeMessage);
 
     messaging().onNotificationOpenedApp(rm => {

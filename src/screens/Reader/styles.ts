@@ -44,8 +44,8 @@ export const createStyles = (t: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       paddingHorizontal: t.spacing.md,
-      paddingBottom: t.spacing.md,
-      backgroundColor: 'rgba(0,0,0,0.55)',
+      paddingBottom: t.spacing.lg,
+      backgroundColor: 'transparent',
       gap: t.spacing.sm,
     },
     iconBtn: {
@@ -87,8 +87,8 @@ export const createStyles = (t: AppTheme) =>
       left: 0,
       right: 0,
       alignItems: 'center',
-      paddingTop: t.spacing.md,
-      backgroundColor: 'rgba(0,0,0,0.55)',
+      paddingTop: t.spacing.xl,
+      backgroundColor: 'transparent',
     },
     bottomRow: {
       flexDirection: 'row',
@@ -103,19 +103,28 @@ export const createStyles = (t: AppTheme) =>
       left: 0,
       right: 0,
     },
+    // Slim edge-tabs flush against the screen edge, so the paper's reading area
+    // is never covered. Rounded only on the inner corners.
     arrowBtn: {
       position: 'absolute',
       top: '50%',
-      marginTop: -24,
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: 'rgba(0,0,0,0.45)',
+      marginTop: -30,
+      width: 30,
+      height: 60,
+      backgroundColor: 'rgba(0,0,0,0.32)',
       alignItems: 'center',
       justifyContent: 'center',
     },
-    arrowLeft: { left: t.spacing.md },
-    arrowRight: { right: t.spacing.md },
+    arrowLeft: {
+      left: 0,
+      borderTopRightRadius: 14,
+      borderBottomRightRadius: 14,
+    },
+    arrowRight: {
+      right: 0,
+      borderTopLeftRadius: 14,
+      borderBottomLeftRadius: 14,
+    },
     articlesBtn: {
       elevation: 3,
       shadowColor: '#000',

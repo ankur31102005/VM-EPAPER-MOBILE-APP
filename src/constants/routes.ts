@@ -14,6 +14,7 @@ export const ROUTES = {
   Search: 'Search',
 
   // Drawer
+  LatestNews: 'LatestNews',
   Downloads: 'Downloads',
   Bookmarks: 'Bookmarks',
   Notifications: 'Notifications',

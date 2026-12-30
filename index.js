@@ -1,6 +1,9 @@
 /**
  * @format
  */
+// Expo Dev Client — enables the dev launcher (QR / LAN loading over Wi-Fi).
+import 'expo-dev-client';
+
 // Silence @react-native-firebase v21 namespaced-API deprecation warnings.
 globalThis.RNFB_SILENCE_MODULAR_DEPRECATION_WARNINGS = true;
 

@@ -1,4 +1,15 @@
 {
   "name": "vidyarthimitraepaper",
-  "displayName": "Vidyarthi Mitra ePaper"
+  "displayName": "Vidyarthi Mitra ePaper",
+  "expo": {
+    "name": "Vidyarthi Mitra ePaper",
+    "slug": "vidyarthimitra-epaper",
+    "scheme": "vidyarthimitra",
+    "version": "2.2.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "com.vidyarthimitraepaper"
+    },
+    "plugins": ["expo-dev-client"]
+  }
 }

@@ -14,19 +14,21 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTheme } from '@context/ThemeContext';
 import { useArticle } from '@hooks/useArticle';
 import { useTranslate, useSummarize } from '@hooks/useArticleAi';
-import { useTts } from '@hooks/useTts';
+import { useTtsPlayer } from '@hooks/useTtsPlayer';
 import { useBookmarks } from '@hooks/useBookmarks';
-import { prefs } from '@services/storage/storage';
 import { RemoteImage } from '@components/common/RemoteImage';
 import { Icon } from '@components/common/Icon';
 import { ErrorState } from '@components/common/states/ErrorState';
 import { Skeleton } from '@components/common/states/Skeleton';
 import { SummarySheet } from '@components/article/SummarySheet';
 import { TranslateSheet } from '@components/article/TranslateSheet';
-import { VoicePickerSheet } from '@components/article/VoicePickerSheet';
+import { ListenSheet } from '@components/article/ListenSheet';
+import { PlaybackBar } from '@components/article/PlaybackBar';
+import { voiceFor, isCloudLang, BCP47, LANG_LABEL, type TtsLang } from '@services/audio/ttsService';
+import { prefs } from '@services/storage/storage';
 import { formatEditionDate } from '@utils/date';
+import { useT } from '@/i18n/useT';
 import type { HomeStackParamList } from '@navigation/types';
-import type { TtsVoice } from '@app-types/epaper';
 import { createStyles } from './styles';
 
 type Props = NativeStackScreenProps<HomeStackParamList, 'Article'>;
@@ -36,20 +38,17 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
+  const t = useT();
 
   const article = useArticle(articleId);
   const translate = useTranslate();
   const summarize = useSummarize();
-  const tts = useTts();
+  const player = useTtsPlayer();
   const { isBookmarked, toggle } = useBookmarks();
 
   const [showTranslation, setShowTranslation] = useState(false);
   const [translated, setTranslated] = useState<string | null>(null);
-  const [voice, setVoice] = useState<TtsVoice | null>(() => {
-    const d = prefs.getTtsVoice();
-    return d ? ({ id: d.id, name: d.name } as TtsVoice) : null;
-  });
-  const [sheet, setSheet] = useState<'none' | 'summary' | 'translate' | 'voice'>('none');
+  const [sheet, setSheet] = useState<'none' | 'summary' | 'translate' | 'listen'>('none');
   const closeSheet = () => setSheet('none');
 
   const data = article.data;
@@ -79,12 +78,58 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
     if (!summarize.data && !summarize.isPending) summarize.mutate(data.content);
   }, [data, summarize]);
 
+  const isActive = !!data && player.activeId === data.article_id;
+
+  // Listen button: toggle play/pause if this article is active, else pick a
+  // language to listen in.
   const onListen = useCallback(() => {
     if (!data) return;
-    if (tts.status === 'playing') tts.pause();
-    else if (tts.status === 'paused') tts.resume();
-    else tts.play(bodyText, voice?.id, data.title);
-  }, [data, tts, bodyText, voice]);
+    if (isActive) {
+      if (player.status === 'playing') player.pause();
+      else player.resume();
+    } else {
+      setSheet('listen');
+    }
+  }, [data, isActive, player]);
+
+  // Translate the article to the chosen language, then read it aloud with the
+  // backend's cloud neural voice for that language.
+  const onListenInLanguage = useCallback(
+    async (langCode: string) => {
+      if (!data) return;
+      closeSheet();
+      let text = data.content;
+      try {
+        text = await translate.mutateAsync({ text: data.content, targetLang: langCode });
+        setTranslated(text);
+        setShowTranslation(true);
+      } catch {
+        text = data.content; // fall back to original on translate failure
+      }
+      const title = data.headline || data.title;
+      if (isCloudLang(langCode)) {
+        // Premium backend neural voice (en/hi/mr).
+        player.play({
+          engine: 'cloud',
+          id: data.article_id,
+          text,
+          voice: voiceFor(langCode as TtsLang, prefs.getTtsGender()),
+          title,
+        });
+      } else {
+        // Device voice fallback for the other translate languages.
+        player.play({
+          engine: 'device',
+          id: data.article_id,
+          text,
+          locale: BCP47[langCode] ?? 'en-IN',
+          label: LANG_LABEL[langCode] ?? langCode,
+          title,
+        });
+      }
+    },
+    [data, translate, player],
+  );
 
   const onShare = useCallback(async () => {
     if (!data) return;
@@ -117,7 +162,7 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
       <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.iconBtn}>
         <Icon name="arrow-left" size={26} color={theme.colors.onSurface} />
       </Pressable>
-      <Text style={styles.headerTitle}>Article</Text>
+      <Text style={styles.headerTitle}>{t('article.title')}</Text>
       <View style={styles.headerActions}>
         {!!data && (
           <Pressable onPress={onBookmark} hitSlop={10} style={styles.iconBtn} accessibilityLabel="Bookmark article">
@@ -160,12 +205,16 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
     );
   }
 
-  const listenIcon =
-    tts.status === 'loading'
-      ? undefined
-      : tts.status === 'playing'
-        ? 'pause'
-        : 'volume-high';
+  const listenIcon = !isActive
+    ? 'volume-high'
+    : player.status === 'playing'
+      ? 'pause'
+      : 'play';
+  const listenLabel = !isActive
+    ? t('article.listen')
+    : player.status === 'playing'
+      ? t('article.pause')
+      : t('article.resume');
 
   return (
     <View style={styles.container}>
@@ -197,13 +246,13 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
             onPress={onListen}
             style={[styles.tool, { backgroundColor: theme.colors.primary }]}
             accessibilityLabel="Listen to article">
-            {tts.status === 'loading' ? (
+            {isActive && player.status === 'loading' ? (
               <ActivityIndicator size="small" color={theme.colors.onPrimary} />
             ) : (
-              <Icon name={listenIcon!} size={18} color={theme.colors.onPrimary} />
+              <Icon name={listenIcon} size={18} color={theme.colors.onPrimary} />
             )}
             <Text style={[styles.toolText, { color: theme.colors.onPrimary }]}>
-              {tts.status === 'playing' ? 'Pause' : tts.status === 'paused' ? 'Resume' : 'Listen'}
+              {listenLabel}
             </Text>
           </Pressable>
 
@@ -212,7 +261,7 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
             style={[styles.tool, styles.toolOutline, { borderColor: theme.colors.border }]}
             accessibilityLabel="Translate article">
             <Icon name="translate" size={18} color={theme.colors.primary} />
-            <Text style={[styles.toolText, { color: theme.colors.textPrimary }]}>Translate</Text>
+            <Text style={[styles.toolText, { color: theme.colors.textPrimary }]}>{t('article.translate')}</Text>
           </Pressable>
 
           <Pressable
@@ -220,36 +269,42 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
             style={[styles.tool, styles.toolOutline, { borderColor: theme.colors.border }]}
             accessibilityLabel="Summarize article">
             <Icon name="text-short" size={18} color={theme.colors.primary} />
-            <Text style={[styles.toolText, { color: theme.colors.textPrimary }]}>Summary</Text>
+            <Text style={[styles.toolText, { color: theme.colors.textPrimary }]}>{t('article.summary')}</Text>
           </Pressable>
         </View>
 
+        {/* Audio player — shows while listening to this article. */}
+        {isActive && (
+          <PlaybackBar
+            status={player.status}
+            seekable={player.seekable}
+            position={player.position}
+            duration={player.duration}
+            rate={player.rate}
+            error={player.error}
+            onToggle={onListen}
+            onSeekTo={player.seekTo}
+            onSeekBy={player.seekBy}
+            onCycleRate={player.cycleRate}
+            onStop={player.stop}
+            onRetry={player.retry}
+          />
+        )}
+
         {/* Secondary controls */}
-        <View style={styles.secondaryRow}>
-          {tts.status !== 'idle' && tts.status !== 'loading' && (
-            <Pressable onPress={tts.stop} style={styles.linkBtn}>
-              <Icon name="stop" size={16} color={theme.colors.error} />
-              <Text style={[styles.linkText, { color: theme.colors.error }]}>Stop</Text>
-            </Pressable>
-          )}
-          <Pressable onPress={() => setSheet('voice')} style={styles.linkBtn}>
-            <Icon name="account-voice" size={16} color={theme.colors.textSecondary} />
-            <Text style={[styles.linkText, { color: theme.colors.textSecondary }]}>
-              {voice ? voice.name : 'Voice: Auto'}
-            </Text>
-          </Pressable>
-          {translated && (
+        {translated && (
+          <View style={styles.secondaryRow}>
             <Pressable onPress={() => setShowTranslation(v => !v)} style={styles.linkBtn}>
               <Icon name="swap-horizontal" size={16} color={theme.colors.accent} />
               <Text style={[styles.linkText, { color: theme.colors.accent }]}>
-                {showTranslation ? 'Show original' : 'Show translation'}
+                {showTranslation ? t('article.showOriginal') : t('article.showTranslation')}
               </Text>
             </Pressable>
-          )}
-        </View>
+          </View>
+        )}
 
         {translate.isPending && (
-          <Text style={styles.status}>Translating…</Text>
+          <Text style={styles.status}>{t('article.translating')}</Text>
         )}
 
         <Text style={styles.body}>{bodyText}</Text>
@@ -268,13 +323,9 @@ export const ArticleScreen: React.FC<Props> = ({ navigation, route }) => {
         onSelect={onTranslate}
         onClose={closeSheet}
       />
-      <VoicePickerSheet
-        visible={sheet === 'voice'}
-        selectedId={voice?.id ?? null}
-        onSelect={v => {
-          setVoice(v);
-          closeSheet();
-        }}
+      <ListenSheet
+        visible={sheet === 'listen'}
+        onSelect={onListenInLanguage}
         onClose={closeSheet}
       />
     </View>

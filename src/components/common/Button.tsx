@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Pressable,
   Text,
   ActivityIndicator,
   StyleSheet,
@@ -9,6 +8,7 @@ import {
 } from 'react-native';
 import { useTheme } from '@context/ThemeContext';
 import { Icon } from '@components/common/Icon';
+import { AnimatedPressable } from '@components/common/AnimatedPressable';
 
 interface Props {
   title: string;
@@ -45,17 +45,17 @@ export const Button: React.FC<Props> = ({
       : theme.colors.onPrimary;
 
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       disabled={disabled || loading}
       android_ripple={{ color: 'rgba(255,255,255,0.2)' }}
-      style={({ pressed }) => [
+      style={[
         styles.btn,
         {
           backgroundColor: bg,
           borderColor: isOutline ? theme.colors.primary : 'transparent',
           borderWidth: isOutline ? 1.5 : 0,
-          opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
+          opacity: disabled ? 0.5 : 1,
         },
         style,
       ]}>
@@ -67,7 +67,7 @@ export const Button: React.FC<Props> = ({
           <Text style={[styles.text, { color: fg }]}>{title}</Text>
         </>
       )}
-    </Pressable>
+    </AnimatedPressable>
   );
 };
 

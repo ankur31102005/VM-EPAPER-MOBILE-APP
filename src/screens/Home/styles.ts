@@ -8,11 +8,15 @@ export const createStyles = (t: AppTheme) =>
       backgroundColor: t.colors.background,
     },
     content: {
-      padding: t.spacing.lg,
+      paddingHorizontal: t.spacing.lg,
+      paddingTop: t.spacing.sm,
       paddingBottom: t.spacing.huge,
       gap: t.spacing.xxl,
     },
     section: {
+      gap: t.spacing.md,
+    },
+    heroSkeleton: {
       gap: t.spacing.sm,
     },
     rail: {

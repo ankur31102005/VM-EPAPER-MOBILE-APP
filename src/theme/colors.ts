@@ -21,10 +21,10 @@ export const lightColors = {
   primaryContainer: '#D7E3F5',
   onPrimaryContainer: '#0B1A2C',
 
-  accent: brand.orange,
+  accent: '#2563EB',
   onAccent: '#FFFFFF',
-  accentContainer: '#FFE3C7',
-  onAccentContainer: '#4A2500',
+  accentContainer: '#DBEAFE',
+  onAccentContainer: '#1E3A8A',
 
   // Surfaces
   background: '#F7F8FA',
@@ -59,10 +59,10 @@ export const darkColors: AppColors = {
   primaryContainer: '#2E5486',
   onPrimaryContainer: '#D7E3F5',
 
-  accent: brand.orangeLight,
-  onAccent: '#3A1D00',
-  accentContainer: '#8A4A00',
-  onAccentContainer: '#FFE3C7',
+  accent: '#60A5FA',
+  onAccent: '#0A1A2F',
+  accentContainer: '#1E3A5F',
+  onAccentContainer: '#DBEAFE',
 
   background: '#0E141B',
   surface: '#161D26',

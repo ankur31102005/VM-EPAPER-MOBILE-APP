@@ -33,3 +33,10 @@ vidyarthimitraepaper/
 *.log
 .env.local
 coverage/
+
+# Expo
+.expo
+dist/
+web-build/
+# Firebase App Distribution (local App ID)
+.firebase-app-id

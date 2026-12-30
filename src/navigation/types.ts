@@ -17,6 +17,7 @@ export type HomeStackParamList = {
 
 export type DrawerParamList = {
   HomeStack: undefined;
+  LatestNews: undefined;
   Downloads: undefined;
   Bookmarks: undefined;
   Notifications: undefined;

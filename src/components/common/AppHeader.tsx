@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Pressable, StyleSheet } from 'react-native';
+import { View, Pressable, StyleSheet, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useTheme } from '@context/ThemeContext';
 import { Icon } from '@components/common/Icon';
 import { BrandLogo } from '@components/common/BrandLogo';
 
@@ -17,28 +16,29 @@ interface Props {
   showLogo?: boolean;
 }
 
-/** Top app bar: hamburger + brand logo + right-side action icons. */
+// Fixed brand navy so the app bar looks the same in light & dark themes.
+const NAVY = '#1F3A5C';
+const ON_NAVY = '#FFFFFF';
+
+/** Branded top app bar: hamburger + logo chip + right-side action icons. */
 export const AppHeader: React.FC<Props> = ({ onMenu, actions = [], showLogo = true }) => {
-  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
 
   return (
-    <View
-      style={[
-        styles.bar,
-        {
-          paddingTop: insets.top + 6,
-          backgroundColor: theme.colors.surface,
-          borderBottomColor: theme.colors.border,
-        },
-      ]}>
+    <View style={[styles.bar, { paddingTop: insets.top + 12, backgroundColor: NAVY }]}>
+      <StatusBar barStyle="light-content" backgroundColor={NAVY} />
+
       <View style={styles.left}>
         {onMenu && (
           <Pressable onPress={onMenu} hitSlop={10} style={styles.iconBtn} accessibilityLabel="Open menu">
-            <Icon name="menu" size={26} color={theme.colors.onSurface} />
+            <Icon name="menu" size={26} color={ON_NAVY} />
           </Pressable>
         )}
-        {showLogo && <BrandLogo width={132} />}
+        {showLogo && (
+          <View style={styles.logoChip}>
+            <BrandLogo width={108} />
+          </View>
+        )}
       </View>
 
       <View style={styles.right}>
@@ -49,7 +49,7 @@ export const AppHeader: React.FC<Props> = ({ onMenu, actions = [], showLogo = tr
             hitSlop={10}
             style={styles.iconBtn}
             accessibilityLabel={a.accessibilityLabel}>
-            <Icon name={a.icon} size={24} color={theme.colors.onSurface} />
+            <Icon name={a.icon} size={25} color={ON_NAVY} />
           </Pressable>
         ))}
       </View>
@@ -62,11 +62,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingBottom: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 14,
+    paddingBottom: 14,
   },
-  left: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  right: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  left: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  right: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  logoChip: {
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
   iconBtn: { padding: 6 },
 });

@@ -14,11 +14,12 @@ interface Props {
   onBlockPress: (block: ArticleBlock) => void;
   showBoxes: boolean;
   canvasWidth?: number;
+  canvasHeight?: number;
 }
 
 /** Vertical, page-snapping reader. Mirrors the pager but scrolls top-to-bottom. */
 export const VerticalPages = forwardRef<FlatList, Props>(
-  ({ pages, current, zoomed, onCurrentChange, onZoomChange, onTap, onBlockPress, showBoxes, canvasWidth }, ref) => {
+  ({ pages, current, zoomed, onCurrentChange, onZoomChange, onTap, onBlockPress, showBoxes, canvasWidth, canvasHeight }, ref) => {
     const { width, height } = useWindowDimensions();
 
     // Keep the latest callback without re-creating the viewability handler.
@@ -67,6 +68,7 @@ export const VerticalPages = forwardRef<FlatList, Props>(
               onBlockPress={onBlockPress}
               showBoxes={showBoxes}
               canvasWidth={canvasWidth}
+              canvasHeight={canvasHeight}
             />
           </View>
         )}

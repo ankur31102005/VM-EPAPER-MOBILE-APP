@@ -9,7 +9,7 @@ import {
   Alert,
   FlatList,
 } from 'react-native';
-import PagerView from 'react-native-pager-view';
+import { FlipPager, FlipPagerRef } from '@components/reader/FlipPager';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -30,9 +30,12 @@ import { VerticalPages } from '@components/reader/VerticalPages';
 import { ThumbnailStrip } from '@components/reader/ThumbnailStrip';
 import { ArticlesSheet } from '@components/reader/ArticlesSheet';
 import { ErrorState } from '@components/common/states/ErrorState';
+import { Skeleton } from '@components/common/states/Skeleton';
+import { Scrim } from '@components/common/Scrim';
 import { Icon } from '@components/common/Icon';
 import { LanguageBadge } from '@components/home/LanguageBadge';
 import { formatEditionDate } from '@utils/date';
+import { useT } from '@/i18n/useT';
 import type { HomeStackParamList } from '@navigation/types';
 import type { ReaderPage } from '@app-types/reader';
 import { createStyles } from './styles';
@@ -45,12 +48,13 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
   const { theme } = useTheme();
   const styles = createStyles(theme);
   const insets = useSafeAreaInsets();
+  const t = useT();
 
   const edition = useEditionByDate(date, language);
   const offline = useOffline();
   const { status, progress, local, download, remove } = useEditionDownload(date, language);
   const { isBookmarked, toggle: toggleBookmark } = useBookmarks();
-  const pagerRef = useRef<PagerView>(null);
+  const flipRef = useRef<FlipPagerRef>(null);
   const listRef = useRef<FlatList>(null);
   const goToPageRef = useRef<(index: number) => void>(() => {});
 
@@ -66,6 +70,15 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
   useEffect(() => {
     chrome.value = withTiming(chromeVisible ? 1 : 0, { duration: 200 });
   }, [chromeVisible, chrome]);
+
+  // Subtle scale-in as the reader opens (paired with the nav fade transition).
+  const mount = useSharedValue(0);
+  useEffect(() => {
+    mount.value = withTiming(1, { duration: 280 });
+  }, [mount]);
+  const mountStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 0.985 + mount.value * 0.015 }],
+  }));
 
   // Record a view once the edition is available (fire-and-forget, API §3.6).
   const recorded = useRef(false);
@@ -101,16 +114,24 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
   // Real articles (have a title/headline) — for the list + count. Hotspots use all blocks.
   const articleBlocks = currentBlocks.filter(b => !!(b.title || b.headline));
 
-  // Width of the coordinate canvas the block x/y/w/h use (rightmost x+w across
-  // the whole edition). Hotspots scale by this, not the image's pixel width.
-  const canvasWidth = useMemo(() => {
-    let max = 0;
+  // Size of the coordinate canvas the block x/y/w/h use (rightmost x+w and
+  // lowest y+h across the whole edition). The canvas is NOT proportional to the
+  // page image, so hotspots scale x by canvasWidth and y by canvasHeight
+  // separately (see ZoomablePage). Computed per-edition so it adapts to every
+  // edition automatically.
+  const { canvasWidth, canvasHeight } = useMemo(() => {
+    let maxX = 0;
+    let maxY = 0;
     edition.data?.pages?.forEach(p =>
       p.blocks?.forEach(b => {
-        if (b.x != null && b.w != null) max = Math.max(max, b.x + b.w);
+        if (b.x != null && b.w != null) maxX = Math.max(maxX, b.x + b.w);
+        if (b.y != null && b.h != null) maxY = Math.max(maxY, b.y + b.h);
       }),
     );
-    return max > 0 ? max : undefined;
+    return {
+      canvasWidth: maxX > 0 ? maxX : undefined,
+      canvasHeight: maxY > 0 ? maxY : undefined,
+    };
   }, [edition.data]);
 
   const pageNumber = displayPages[current]?.page_number ?? current + 1;
@@ -155,27 +176,35 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
 
   const onToggleDownload = useCallback(() => {
     if (status === 'downloaded') {
-      Alert.alert('Remove download', 'Delete this edition from your device?', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Remove', style: 'destructive', onPress: () => remove() },
+      Alert.alert(t('reader.removeDownload'), t('reader.removeConfirm'), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('common.remove'), style: 'destructive', onPress: () => remove() },
       ]);
     } else if (status === 'idle' || status === 'error') {
       if (edition.data) download(edition.data);
       else Alert.alert('Unavailable', 'Connect to the internet to download this edition.');
     }
-  }, [status, edition.data, download, remove]);
+  }, [status, edition.data, download, remove, t]);
 
   const goToPage = useCallback(
     (index: number) => {
-      setCurrent(index);
       setZoomed(false);
-      if (mode === 'horizontal') pagerRef.current?.setPage(index);
-      else listRef.current?.scrollToIndex({ index, animated: true });
+      setCurrent(index); // FlipPager is controlled by `current` (instant jump)
+      if (mode === 'vertical') listRef.current?.scrollToIndex({ index, animated: true });
       setThumbsVisible(false);
     },
     [mode],
   );
   goToPageRef.current = goToPage;
+
+  // Tap-to-turn (arrows): animate the flip in horizontal mode, jump in vertical.
+  const turnPage = useCallback(
+    (dir: number) => {
+      if (mode === 'horizontal') flipRef.current?.flipBy(dir);
+      else goToPageRef.current(current + dir);
+    },
+    [mode, current],
+  );
 
   const toggleMode = useCallback(() => {
     setZoomed(false);
@@ -213,9 +242,10 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
   // The offline copy lets us render even while the network request is pending/failed.
   if (!local && edition.isLoading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.colors.accent} />
-        <Text style={styles.loadingText}>Loading edition…</Text>
+      <View style={[styles.center, { gap: 14 }]}>
+        <Skeleton width="90%" height={470} radius={16} />
+        <Skeleton width="55%" height={16} radius={6} />
+        <Skeleton width="38%" height={13} radius={6} />
       </View>
     );
   }
@@ -225,25 +255,27 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
       <View style={styles.center}>
         <ErrorState error={edition.error} onRetry={edition.refetch} />
         <Pressable onPress={() => navigation.goBack()} style={styles.backLink}>
-          <Text style={styles.backLinkText}>Go back</Text>
+          <Text style={styles.backLinkText}>{t('common.goBack')}</Text>
         </Pressable>
       </View>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <Animated.View style={[styles.container, mountStyle]}>
       <StatusBar hidden={!chromeVisible} animated />
 
       {mode === 'horizontal' ? (
-        <PagerView
-          ref={pagerRef}
-          style={styles.pager}
-          initialPage={current}
-          scrollEnabled={!zoomed}
-          onPageSelected={e => setCurrent(e.nativeEvent.position)}>
-          {displayPages.map((page, index) => (
-            <View key={page.page_number} style={styles.pageContainer} collapsable={false}>
+        <FlipPager
+          ref={flipRef}
+          count={displayPages.length}
+          current={current}
+          enabled={!zoomed}
+          onCurrentChange={setCurrent}
+          renderPage={index => {
+            const page = displayPages[index];
+            if (!page) return null;
+            return (
               <ZoomablePage
                 uri={page.uri}
                 active={index === current}
@@ -254,10 +286,11 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
                 onBlockPress={onBlockPress}
                 showBoxes={showBoxes}
                 canvasWidth={canvasWidth}
+                canvasHeight={canvasHeight}
               />
-            </View>
-          ))}
-        </PagerView>
+            );
+          }}
+        />
       ) : (
         <VerticalPages
           ref={listRef}
@@ -270,6 +303,7 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
           onBlockPress={onBlockPress}
           showBoxes={showBoxes}
           canvasWidth={canvasWidth}
+          canvasHeight={canvasHeight}
         />
       )}
 
@@ -277,6 +311,7 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
       <Animated.View
         pointerEvents={chromeVisible ? 'auto' : 'none'}
         style={[styles.topBar, { paddingTop: insets.top + 8 }, topStyle]}>
+        <Scrim from={0.78} to={0} />
         <Pressable onPress={() => navigation.goBack()} hitSlop={10} style={styles.iconBtn}>
           <Icon name="arrow-left" size={26} color="#FFFFFF" />
         </Pressable>
@@ -347,6 +382,7 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
       <Animated.View
         pointerEvents={chromeVisible ? 'auto' : 'none'}
         style={[styles.bottomBar, { paddingBottom: insets.bottom + 12 }, bottomStyle]}>
+        <Scrim from={0} to={0.82} />
         <View style={styles.bottomRow}>
           <Pressable
             onPress={() => setThumbsVisible(true)}
@@ -365,7 +401,7 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
               accessibilityLabel="Read articles on this page">
               <Icon name="text-box-multiple-outline" size={16} color={theme.colors.onAccent} />
               <Text style={[styles.counterText, { color: theme.colors.onAccent }]}>
-                Read {articleBlocks.length} articles
+                {t('reader.read')} {articleBlocks.length} {t('reader.articles')}
               </Text>
             </Pressable>
           )}
@@ -378,7 +414,7 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
         style={[styles.sideArrows, sideArrowStyle]}>
         {canPrev && (
           <Pressable
-            onPress={() => goToPage(current - 1)}
+            onPress={() => turnPage(-1)}
             style={[styles.arrowBtn, styles.arrowLeft]}
             accessibilityLabel="Previous page">
             <Icon name="chevron-left" size={30} color="#FFFFFF" />
@@ -386,7 +422,7 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
         )}
         {canNext && (
           <Pressable
-            onPress={() => goToPage(current + 1)}
+            onPress={() => turnPage(1)}
             style={[styles.arrowBtn, styles.arrowRight]}
             accessibilityLabel="Next page">
             <Icon name="chevron-right" size={30} color="#FFFFFF" />
@@ -408,6 +444,6 @@ export const ReaderScreen: React.FC<Props> = ({ navigation, route }) => {
         onSelect={openArticle}
         onClose={() => setArticlesVisible(false)}
       />
-    </View>
+    </Animated.View>
   );
 };

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '@context/ThemeContext';
 import { RemoteImage } from '@components/common/RemoteImage';
+import { AnimatedPressable } from '@components/common/AnimatedPressable';
 import { LanguageBadge } from '@components/home/LanguageBadge';
 import { formatEditionDate } from '@utils/date';
 import type { EditionSummary } from '@app-types/epaper';
@@ -18,7 +19,7 @@ export const EditionCard: React.FC<Props> = ({ edition, onPress, width = 140 }) 
   const date = formatEditionDate(edition.date);
 
   return (
-    <Pressable
+    <AnimatedPressable
       onPress={onPress}
       android_ripple={{ color: theme.colors.surfaceVariant }}
       style={[styles.card, { width, backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
@@ -34,18 +35,23 @@ export const EditionCard: React.FC<Props> = ({ edition, onPress, width = 140 }) 
           {edition.total_pages} pages
         </Text>
       </View>
-    </Pressable>
+    </AnimatedPressable>
   );
 };
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
+    elevation: 2,
+    shadowColor: '#0B1A2C',
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
   },
   cover: { height: 180 },
-  body: { padding: 8, gap: 4 },
+  body: { padding: 10, gap: 5 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   date: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
   pages: { fontSize: 11 },

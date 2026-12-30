@@ -1,5 +1,5 @@
 module.exports = {
-  presets: ['module:@react-native/babel-preset'],
+  presets: ['babel-preset-expo'],
   plugins: [
     [
       'module-resolver',
@@ -21,7 +21,7 @@ module.exports = {
         },
       },
     ],
-    // reanimated plugin MUST be last
+    // reanimated plugin MUST be last (same config the working release APK used)
     'react-native-reanimated/plugin',
   ],
 };

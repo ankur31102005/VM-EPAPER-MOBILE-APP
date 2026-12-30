@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "458502262514",
+    "project_id": "vidyarthi-mitra-epaper",
+    "storage_bucket": "vidyarthi-mitra-epaper.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:458502262514:android:00a9ac5e0e9c8402f28a6b",
+        "android_client_info": {
+          "package_name": "com.vidyarthimitraepaper"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "458502262514-ab1jc7t0m7l4355u3rk04ns784csdael.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNZQ8MwiXjW67nyQTWLgQio-zq6ZD3BfM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "458502262514-ab1jc7t0m7l4355u3rk04ns784csdael.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -22,10 +22,13 @@ interface Props {
   /** Outline the tappable article regions so the user can see them. */
   showBoxes?: boolean;
   /**
-   * Width of the coordinate space the block x/y/w/h are expressed in (NOT the
-   * image's pixel width). Hotspots are scaled by fittedImageWidth / canvasWidth.
+   * Size of the coordinate space the block x/y/w/h are expressed in (NOT the
+   * image's pixel size). The canvas is NOT proportional to the page image
+   * (e.g. canvas ~794×1095 vs image 2236×3973), so x and y must be scaled
+   * INDEPENDENTLY — otherwise hotspots drift vertically down the page.
    */
   canvasWidth?: number;
+  canvasHeight?: number;
 }
 
 const MAX_SCALE = 4;
@@ -46,17 +49,21 @@ export const ZoomablePage: React.FC<Props> = ({
   onBlockPress,
   showBoxes,
   canvasWidth,
+  canvasHeight,
 }) => {
   const { width, height } = useWindowDimensions();
   const [natural, setNatural] = useState<{ w: number; h: number } | null>(null);
 
   // Resolve the page image's natural pixel size (needed to scale hotspots).
+  // Image.getSize is the primary source, but it can fail (cache/CDN); FastImage's
+  // onLoad below is a reliable fallback so hotspots always render.
   useEffect(() => {
     let alive = true;
+    setNatural(null);
     Image.getSize(
       uri,
-      (w, h) => alive && setNatural({ w, h }),
-      () => alive && setNatural(null),
+      (w, h) => alive && w > 0 && h > 0 && setNatural({ w, h }),
+      () => {},
     );
     return () => {
       alive = false;
@@ -69,7 +76,6 @@ export const ZoomablePage: React.FC<Props> = ({
   const ty = useSharedValue(0);
   const stx = useSharedValue(0);
   const sty = useSharedValue(0);
-
   useEffect(() => {
     if (!active) {
       scale.value = withTiming(1);
@@ -158,7 +164,8 @@ export const ZoomablePage: React.FC<Props> = ({
   // and the scale factor from natural pixels to on-screen dp.
   let fittedW = width;
   let fittedH = height;
-  let s = 1;
+  let sx = 1;
+  let sy = 1;
   if (natural && natural.w > 0 && natural.h > 0) {
     const imageAR = natural.w / natural.h;
     const screenAR = width / height;
@@ -169,10 +176,13 @@ export const ZoomablePage: React.FC<Props> = ({
       fittedH = height;
       fittedW = height * imageAR;
     }
-    // Block coords live in a canvas (~780 wide), NOT the image's pixel width
-    // (e.g. 1944). Scale by the canvas width so hotspots line up with the news.
-    const refWidth = canvasWidth && canvasWidth > 0 ? canvasWidth : natural.w;
-    s = fittedW / refWidth;
+    // Block coords live in a canvas (~794×1095) whose aspect ratio differs from
+    // the page image (2236×3973). Scale x by the canvas WIDTH and y by the
+    // canvas HEIGHT separately, so hotspots line up horizontally AND vertically.
+    const refW = canvasWidth && canvasWidth > 0 ? canvasWidth : natural.w;
+    const refH = canvasHeight && canvasHeight > 0 ? canvasHeight : natural.h;
+    sx = fittedW / refW;
+    sy = fittedH / refH;
   }
 
   const hasHotspots = !!natural && !!blocks && blocks.length > 0 && !!onBlockPress;
@@ -187,6 +197,10 @@ export const ZoomablePage: React.FC<Props> = ({
               source={{ uri, priority: FastImage.priority.high }}
               style={{ width: fittedW, height: fittedH }}
               resizeMode={FastImage.resizeMode.contain}
+              onLoad={e => {
+                const { width: w, height: h } = e.nativeEvent;
+                if (w > 0 && h > 0) setNatural(prev => prev ?? { w, h });
+              }}
             />
           </Pressable>
           {/* Hotspots sit on top of the background, so they capture taps first. */}
@@ -200,7 +214,7 @@ export const ZoomablePage: React.FC<Props> = ({
                   onPress={() => onBlockPress!(b)}
                   style={({ pressed }) => [
                     styles.hotspot,
-                    { left: x * s, top: y * s, width: w * s, height: h * s },
+                    { left: x * sx, top: y * sy, width: w * sx, height: h * sy },
                     showBoxes && styles.hotspotOutline,
                     pressed && styles.hotspotPressed,
                   ]}

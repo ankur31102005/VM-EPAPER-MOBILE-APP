@@ -15,8 +15,9 @@ export const HomeStack: React.FC = () => (
   <Stack.Navigator screenOptions={{ headerShown: false }}>
     <Stack.Screen name={ROUTES.Home} component={HomeScreen} />
     <Stack.Screen name={ROUTES.EditionList} component={EditionListScreen} />
-    <Stack.Screen name={ROUTES.Reader} component={ReaderScreen} />
-    <Stack.Screen name={ROUTES.Article} component={ArticleScreen} />
+    {/* Opening an ePaper fades in (paired with a subtle scale-in inside the reader). */}
+    <Stack.Screen name={ROUTES.Reader} component={ReaderScreen} options={{ animation: 'fade' }} />
+    <Stack.Screen name={ROUTES.Article} component={ArticleScreen} options={{ animation: 'fade' }} />
     <Stack.Screen name={ROUTES.Search} component={SearchScreen} />
   </Stack.Navigator>
 );

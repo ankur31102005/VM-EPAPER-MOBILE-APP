@@ -1,188 +1,182 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, ScrollView, StyleSheet, Alert } from 'react-native';
 import { useNavigation, DrawerActions } from '@react-navigation/native';
+import FastImage from 'react-native-fast-image';
 
 import { useTheme } from '@context/ThemeContext';
 import { useLanguage } from '@context/LanguageContext';
-import { prefs } from '@services/storage/storage';
-import { downloadManager } from '@services/storage/downloadManager';
-import { bookmarkManager } from '@services/storage/bookmarkManager';
-import { historyManager } from '@services/storage/historyManager';
 import { ScreenHeader } from '@components/common/ScreenHeader';
 import { Icon } from '@components/common/Icon';
-import { VoicePickerSheet } from '@components/article/VoicePickerSheet';
-import { LANGUAGES } from '@constants/config';
+import { Toast, ToastType } from '@components/common/Toast';
+import { TtsSettingsSheet } from '@components/article/TtsSettingsSheet';
+import { ttsService } from '@services/audio/ttsService';
+import { prefs } from '@services/storage/storage';
+import { LANGUAGES, APP_VERSION } from '@constants/config';
 import { ROUTES } from '@constants/routes';
-import type { TtsVoice } from '@app-types/epaper';
-
-const THEME_OPTIONS = [
-  { key: 'system', label: 'System', icon: 'theme-light-dark' },
-  { key: 'light', label: 'Light', icon: 'white-balance-sunny' },
-  { key: 'dark', label: 'Dark', icon: 'weather-night' },
-] as const;
+import { useT } from '@/i18n/useT';
+import type { AppTheme } from '@theme/index';
 
 export const SettingsScreen: React.FC = () => {
-  const { theme, mode, setMode } = useTheme();
+  const { theme } = useTheme();
   const { language } = useLanguage();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const navigation = useNavigation<any>();
+  const t = useT();
 
-  const [voice, setVoice] = useState(prefs.getTtsVoice());
-  const [voiceSheet, setVoiceSheet] = useState(false);
+  const [ttsSheet, setTtsSheet] = useState(false);
+  const [toast, setToast] = useState<{ visible: boolean; message: string; type: ToastType }>({
+    visible: false,
+    message: '',
+    type: 'success',
+  });
+  const showToast = (message: string, type: ToastType = 'success') =>
+    setToast({ visible: true, message, type });
 
-  const langLabel =
-    LANGUAGES.find(l => l.code === language)?.english ?? 'Not set';
+  const langLabel = LANGUAGES.find(l => l.code === language)?.english ?? '—';
 
-  const confirmClear = (title: string, message: string, action: () => void) =>
-    Alert.alert(title, message, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: action },
+  const onClearCache = () =>
+    Alert.alert(t('settings.clearCache'), t('settings.clearCacheConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.clearCache'),
+        style: 'destructive',
+        onPress: async () => {
+          await ttsService.clearCache();
+          FastImage.clearMemoryCache();
+          FastImage.clearDiskCache();
+          showToast(t('settings.cacheCleared'), 'success');
+        },
+      },
     ]);
 
-  const clearDownloads = () =>
-    confirmClear('Clear downloads', 'Remove all offline editions?', () => {
-      downloadManager.list().forEach(e => downloadManager.remove(e.date, e.language));
-    });
-
-  const clearBookmarks = () =>
-    confirmClear('Clear bookmarks', 'Remove all saved bookmarks?', () => {
-      bookmarkManager.list().slice().forEach(b => bookmarkManager.remove(b.id));
-    });
-
-  const clearHistory = () =>
-    confirmClear('Clear reading history', 'Remove your reading history?', () =>
-      historyManager.clear(),
-    );
-
-  const onVoice = (v: TtsVoice | null) => {
-    const stored = v ? { id: v.id, name: v.name } : null;
-    prefs.setTtsVoice(stored);
-    setVoice(stored);
-    setVoiceSheet(false);
-  };
+  const onLogout = () =>
+    Alert.alert(t('settings.logout'), t('settings.logoutConfirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('settings.logout'),
+        style: 'destructive',
+        onPress: () => {
+          prefs.setProfile({ name: '', email: '', mobile: '' });
+          showToast(t('settings.loggedOut'), 'info');
+        },
+      },
+    ]);
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <ScreenHeader
-        title="Settings"
+        title={t('settings.title')}
         onMenu={() => navigation.dispatch(DrawerActions.openDrawer())}
       />
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Appearance */}
-        <Section title="Appearance" theme={theme} />
-        <View style={styles.segment}>
-          {THEME_OPTIONS.map(opt => {
-            const active = mode === opt.key;
-            return (
-              <Pressable
-                key={opt.key}
-                onPress={() => setMode(opt.key)}
-                android_ripple={{ color: theme.colors.surfaceVariant }}
-                style={[
-                  styles.segmentItem,
-                  {
-                    backgroundColor: active ? theme.colors.primary : theme.colors.surface,
-                    borderColor: active ? theme.colors.primary : theme.colors.border,
-                  },
-                ]}
-                accessibilityLabel={`Theme ${opt.label}`}>
-                <Icon name={opt.icon} size={20} color={active ? theme.colors.onPrimary : theme.colors.textSecondary} />
-                <Text style={[styles.segmentText, { color: active ? theme.colors.onPrimary : theme.colors.textSecondary }]}>
-                  {opt.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        {/* Account */}
+        <Group title={t('settings.account')} theme={theme}>
+          <Row theme={theme} icon="account-edit" tint="#2563EB" label={t('settings.editProfile')}
+            onPress={() => navigation.navigate(ROUTES.Profile)} />
+          <Row theme={theme} icon="bell-outline" tint="#F59E0B" label={t('settings.notifications')} last
+            onPress={() => navigation.navigate(ROUTES.Notifications)} />
+        </Group>
 
-        {/* Reading */}
-        <Section title="Reading" theme={theme} />
-        <Row
-          theme={theme}
-          icon="translate"
-          label="Language"
-          value={langLabel}
-          onPress={() => navigation.navigate('LanguageSelection', { fromSettings: true })}
-        />
-        <Row
-          theme={theme}
-          icon="account-voice"
-          label="Default voice"
-          value={voice ? voice.name : 'Auto'}
-          onPress={() => setVoiceSheet(true)}
-        />
+        {/* Preferences */}
+        <Group title={t('settings.preferences')} theme={theme}>
+          <Row theme={theme} icon="translate" tint="#7C3AED" label={t('settings.language')} value={langLabel}
+            onPress={() => navigation.navigate('LanguageSelection', { fromSettings: true })} />
+          <Row theme={theme} icon="account-voice" tint="#0891B2" label={t('settings.tts')} last
+            onPress={() => setTtsSheet(true)} />
+        </Group>
 
         {/* Storage */}
-        <Section title="Storage" theme={theme} />
-        <Row theme={theme} icon="download-off-outline" label="Clear downloads" onPress={clearDownloads} destructive />
-        <Row theme={theme} icon="bookmark-off-outline" label="Clear bookmarks" onPress={clearBookmarks} destructive />
-        <Row theme={theme} icon="history" label="Clear reading history" onPress={clearHistory} destructive />
+        <Group title={t('settings.storage')} theme={theme}>
+          <Row theme={theme} icon="broom" tint="#059669" label={t('settings.clearCache')} last
+            onPress={onClearCache} />
+        </Group>
 
         {/* About */}
-        <Section title="About" theme={theme} />
-        <Row theme={theme} icon="information-outline" label="About Vidyarthi Mitra" onPress={() => navigation.navigate(ROUTES.About)} />
-        <Text style={[styles.version, { color: theme.colors.textTertiary }]}>Version 1.0.0</Text>
+        <Group title={t('settings.about')} theme={theme}>
+          <Row theme={theme} icon="information-outline" tint="#475569" label={t('settings.version')}
+            value={`v${APP_VERSION}`} last />
+        </Group>
+
+        {/* Logout */}
+        <Pressable
+          onPress={onLogout}
+          android_ripple={{ color: theme.colors.surfaceVariant }}
+          style={[styles.logout, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <Icon name="logout" size={20} color={theme.colors.error} />
+          <Text style={[styles.logoutText, { color: theme.colors.error }]}>{t('settings.logout')}</Text>
+        </Pressable>
+
+        <Text style={[styles.footer, { color: theme.colors.textTertiary }]}>
+          Vidyarthi Mitra ePaper · v{APP_VERSION}
+        </Text>
       </ScrollView>
 
-      <VoicePickerSheet
-        visible={voiceSheet}
-        selectedId={voice?.id ?? null}
-        onSelect={onVoice}
-        onClose={() => setVoiceSheet(false)}
+      <TtsSettingsSheet visible={ttsSheet} onClose={() => setTtsSheet(false)} />
+      <Toast
+        visible={toast.visible}
+        message={toast.message}
+        type={toast.type}
+        onHide={() => setToast(s => ({ ...s, visible: false }))}
       />
     </View>
   );
 };
 
-const Section: React.FC<{ title: string; theme: any }> = ({ title, theme }) => (
-  <Text style={[styles.section, { color: theme.colors.textSecondary }]}>{title.toUpperCase()}</Text>
+const Group: React.FC<{ title: string; theme: AppTheme; children: React.ReactNode }> = ({ title, theme, children }) => (
+  <View style={{ gap: 8 }}>
+    <Text style={[gStyles.groupTitle, { color: theme.colors.textSecondary }]}>{title.toUpperCase()}</Text>
+    <View style={[gStyles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      {children}
+    </View>
+  </View>
 );
 
 const Row: React.FC<{
-  theme: any;
+  theme: AppTheme;
   icon: string;
+  tint: string;
   label: string;
   value?: string;
-  destructive?: boolean;
-  onPress: () => void;
-}> = ({ theme, icon, label, value, destructive, onPress }) => (
+  last?: boolean;
+  onPress?: () => void;
+}> = ({ theme, icon, tint, label, value, last, onPress }) => (
   <Pressable
     onPress={onPress}
+    disabled={!onPress}
     android_ripple={{ color: theme.colors.surfaceVariant }}
-    style={[styles.row, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-    <Icon name={icon} size={22} color={destructive ? theme.colors.error : theme.colors.primary} />
-    <Text style={[styles.rowLabel, { color: destructive ? theme.colors.error : theme.colors.textPrimary }]}>
-      {label}
-    </Text>
-    {value && <Text style={[styles.rowValue, { color: theme.colors.textSecondary }]}>{value}</Text>}
-    <Icon name="chevron-right" size={20} color={theme.colors.textTertiary} />
+    style={[gStyles.row, !last && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border }]}>
+    <View style={[gStyles.badge, { backgroundColor: `${tint}1A` }]}>
+      <Icon name={icon} size={19} color={tint} />
+    </View>
+    <Text style={[gStyles.label, { color: theme.colors.textPrimary }]}>{label}</Text>
+    {!!value && <Text style={[gStyles.value, { color: theme.colors.textSecondary }]}>{value}</Text>}
+    {!!onPress && <Icon name="chevron-right" size={20} color={theme.colors.textTertiary} />}
   </Pressable>
 );
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, paddingBottom: 40, gap: 10 },
-  section: { fontSize: 12, fontWeight: '700', letterSpacing: 0.6, marginTop: 12, marginBottom: 2 },
-  segment: { flexDirection: 'row', gap: 8 },
-  segmentItem: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 12,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  segmentText: { fontSize: 13, fontWeight: '600' },
-  row: {
+  content: { padding: 16, paddingBottom: 40, gap: 20 },
+  logout: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 15,
+    borderRadius: 16,
     borderWidth: StyleSheet.hairlineWidth,
+    marginTop: 4,
   },
-  rowLabel: { flex: 1, fontSize: 15, fontWeight: '600' },
-  rowValue: { fontSize: 14 },
-  version: { textAlign: 'center', marginTop: 16, fontSize: 12 },
+  logoutText: { fontSize: 15, fontWeight: '700' },
+  footer: { textAlign: 'center', fontSize: 12, marginTop: 6 },
+});
+
+const gStyles = StyleSheet.create({
+  groupTitle: { fontSize: 12, fontWeight: '800', letterSpacing: 0.6, marginLeft: 4 },
+  card: { borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 13, paddingHorizontal: 14 },
+  badge: { width: 38, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  label: { flex: 1, fontSize: 15, fontWeight: '600' },
+  value: { fontSize: 14, marginRight: 4 },
 });

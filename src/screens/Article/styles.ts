@@ -57,9 +57,10 @@ export const createStyles = (t: AppTheme) =>
     linkText: { fontSize: t.typography.bodySmall.fontSize, fontWeight: t.fontWeight.semibold },
     status: { fontSize: t.typography.bodySmall.fontSize, color: t.colors.textSecondary, fontStyle: 'italic' },
     body: {
-      fontSize: t.typography.bodyLarge.fontSize,
-      lineHeight: 26,
+      fontSize: 17,
+      lineHeight: 29,
       color: t.colors.textPrimary,
-      marginTop: t.spacing.xs,
+      marginTop: t.spacing.sm,
+      letterSpacing: 0.1,
     },
   });
