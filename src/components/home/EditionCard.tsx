@@ -22,7 +22,9 @@ export const EditionCard: React.FC<Props> = ({ edition, onPress, width = 140 }) 
     <AnimatedPressable
       onPress={onPress}
       android_ripple={{ color: theme.colors.surfaceVariant }}
-      style={[styles.card, { width, backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      accessibilityRole="button"
+      accessibilityLabel={`${date.full}, ${edition.language}, ${edition.total_pages} pages`}
+      style={[styles.card, { width, borderBottomColor: theme.colors.divider }]}>
       <RemoteImage uri={edition.preview_image_url} style={[styles.cover, { width: width - 2 }]} />
       <View style={styles.body}>
         <View style={styles.topRow}>
@@ -41,17 +43,11 @@ export const EditionCard: React.FC<Props> = ({ edition, onPress, width = 140 }) 
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
-    elevation: 2,
-    shadowColor: '#0B1A2C',
-    shadowOpacity: 0.07,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
   },
   cover: { height: 180 },
-  body: { padding: 10, gap: 5 },
+  body: { paddingHorizontal: 2, paddingVertical: 9, gap: 5 },
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   date: { fontSize: 13, fontWeight: '700', flexShrink: 1 },
   pages: { fontSize: 11 },

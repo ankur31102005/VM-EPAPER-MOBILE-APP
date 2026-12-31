@@ -59,12 +59,14 @@ describe('HomeScreen', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('renders the sections and today edition once loaded', async () => {
-    const { getByText, getAllByText } = renderHome();
+    const { getByText, getAllByText, getByRole, getAllByRole } = renderHome();
     expect(getAllByText("Today's ePaper").length).toBeGreaterThan(0);
     expect(getByText('Choose Language')).toBeTruthy();
     expect(getByText('Recent Editions')).toBeTruthy();
 
     await waitFor(() => expect(getByText('Read Now')).toBeTruthy());
+    expect(getByRole('button', { name: /Today's ePaper.*Read Now/ })).toBeTruthy();
+    expect(getAllByRole('header')[0].props.children).toBe("Today's ePaper");
     expect(getAllByText(/pages/).length).toBeGreaterThan(0);
   });
 

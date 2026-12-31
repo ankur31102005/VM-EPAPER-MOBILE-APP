@@ -6,7 +6,6 @@ import {
   RefreshControl,
   useWindowDimensions,
 } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useNavigation, DrawerActions } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
@@ -33,17 +32,6 @@ import type { LanguageName } from '@app-types/epaper';
 import { createStyles } from './styles';
 
 type Nav = NativeStackNavigationProp<HomeStackParamList>;
-
-/** Fade-and-rise entrance for each home section (staggered). */
-const Section: React.FC<{ index: number; style?: object; children: React.ReactNode }> = ({
-  index,
-  style,
-  children,
-}) => (
-  <Animated.View entering={FadeInDown.duration(420).delay(60 * index)} style={style}>
-    {children}
-  </Animated.View>
-);
 
 export const HomeScreen: React.FC = () => {
   const { theme } = useTheme();
@@ -82,10 +70,10 @@ export const HomeScreen: React.FC = () => {
   // Search already lives in the header (top magnify icon). Four shortcuts:
   // Latest News · By Date · Download · Bookmarks.
   const quickActions: QuickAction[] = [
-    { key: 'news', label: t('action.latestNews'), icon: 'newspaper-variant-outline', color: '#DC2626', onPress: () => navigation.navigate(ROUTES.LatestNews as never) },
-    { key: 'byDate', label: t('action.byDate'), icon: 'calendar-blank-outline', color: '#3A5F95', onPress: () => setDatePickerVisible(true) },
-    { key: 'download', label: t('action.download'), icon: 'download-outline', color: '#059669', onPress: () => navigation.navigate(ROUTES.Downloads as never) },
-    { key: 'bookmarks', label: t('action.bookmarks'), icon: 'bookmark-outline', color: '#D97706', onPress: () => navigation.navigate(ROUTES.Bookmarks as never) },
+    { key: 'news', label: t('action.latestNews'), icon: 'newspaper-variant-outline', onPress: () => navigation.navigate(ROUTES.LatestNews as never) },
+    { key: 'byDate', label: t('action.byDate'), icon: 'calendar-blank-outline', onPress: () => setDatePickerVisible(true) },
+    { key: 'download', label: t('action.download'), icon: 'download-outline', onPress: () => navigation.navigate(ROUTES.Downloads as never) },
+    { key: 'bookmarks', label: t('action.bookmarks'), icon: 'bookmark-outline', onPress: () => navigation.navigate(ROUTES.Bookmarks as never) },
   ];
 
   return (
@@ -112,23 +100,12 @@ export const HomeScreen: React.FC = () => {
         {/* Home Top ad slot (renders nothing when there is no ad) */}
         <AdBanner position="home_top" />
 
-        {/* Quick access — directly under the search bar */}
-        <Section index={0}>
-          <QuickAccess actions={quickActions} />
-        </Section>
-
-        {/* Languages — kept high so users can switch language before reading */}
-        <Section index={1} style={styles.section}>
-          <SectionHeader title={t('home.chooseLanguage')} icon="translate" color="#059669" />
-          <LanguageGrid onSelect={onSelectLanguage} />
-        </Section>
-
-        {/* Today's ePaper hero */}
-        <Section index={2} style={styles.section}>
-          <SectionHeader title={t('home.today')} icon="book-open-page-variant" color="#3A5F95" />
+        {/* Today's edition is the primary reading action on the home screen. */}
+        <View style={styles.section}>
+          <SectionHeader title={t('home.today')} />
           {latest.isLoading ? (
             <View style={styles.heroSkeleton}>
-              <Skeleton height={330} radius={22} />
+              <Skeleton height={340} radius={2} />
               <Skeleton width="55%" height={18} radius={6} />
               <Skeleton width="80%" height={13} radius={6} />
             </View>
@@ -142,32 +119,39 @@ export const HomeScreen: React.FC = () => {
           ) : (
             <EmptyState title={t('state.noEdition')} message={t('state.checkBack')} />
           )}
-        </Section>
+        </View>
+
+        <View>
+          <QuickAccess actions={quickActions} />
+        </View>
+
+        <View style={styles.section}>
+          <SectionHeader title={t('home.chooseLanguage')} />
+          <LanguageGrid onSelect={onSelectLanguage} />
+        </View>
 
         {/* Home Middle ad slot (renders nothing when there is no ad) */}
         <AdBanner position="home_middle" />
 
         {/* Continue Reading */}
         {history.length > 0 && (
-          <Section index={3} style={styles.section}>
-            <SectionHeader title={t('home.continueReading')} icon="history" color="#7C3AED" />
+          <View style={styles.section}>
+            <SectionHeader title={t('home.continueReading')} />
             <ContinueReading items={history} onOpen={openReader} />
-          </Section>
+          </View>
         )}
 
         {/* Recent editions */}
-        <Section index={4} style={styles.section}>
+        <View style={styles.section}>
           <SectionHeader
             title={t('home.recentEditions')}
-            icon="calendar-month"
-            color="#D97706"
             actionLabel={t('home.seeAll')}
             onAction={() => navigation.navigate(ROUTES.EditionList)}
           />
           {editions.isLoading ? (
             <View style={styles.rail}>
               {[0, 1, 2].map(i => (
-                <Skeleton key={i} width={150} height={230} radius={16} />
+                <Skeleton key={i} width={150} height={230} radius={2} />
               ))}
             </View>
           ) : editions.isError ? (
@@ -190,7 +174,7 @@ export const HomeScreen: React.FC = () => {
           ) : (
             <EmptyState title={t('state.noEditions')} />
           )}
-        </Section>
+        </View>
 
         {/* Home Bottom ad slot (renders nothing when there is no ad) */}
         <AdBanner position="home_bottom" />

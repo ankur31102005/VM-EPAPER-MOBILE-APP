@@ -9,46 +9,60 @@ export interface QuickAction {
   label: string;
   icon: string;
   onPress: () => void;
-  /** Accent color for the icon badge (defaults to the theme accent). */
-  color?: string;
 }
 
-/** Row of quick-access shortcuts with colorful rounded icon badges. */
+/** Compact shortcut rail using the same restrained brand treatment throughout. */
 export const QuickAccess: React.FC<{ actions: QuickAction[] }> = ({ actions }) => {
   const { theme } = useTheme();
   return (
-    <View style={styles.row}>
-      {actions.map(a => {
-        const color = a.color ?? theme.colors.accent;
-        return (
+    <View
+      style={[
+        styles.row,
+        {
+          borderTopColor: theme.colors.divider,
+          borderBottomColor: theme.colors.divider,
+        },
+      ]}>
+      {actions.map((action, index) => (
+        <React.Fragment key={action.key}>
           <AnimatedPressable
-            key={a.key}
-            onPress={a.onPress}
+            onPress={action.onPress}
             android_ripple={{ color: theme.colors.surfaceVariant, borderless: false }}
             style={styles.item}
-            scaleTo={0.93}>
-            <View style={[styles.iconWrap, { backgroundColor: `${color}1A` }]}>
-              <Icon name={a.icon} size={23} color={color} />
-            </View>
-            <Text style={[styles.label, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-              {a.label}
+            scaleTo={0.98}
+            accessibilityRole="button"
+            accessibilityLabel={action.label}>
+            <Icon name={action.icon} size={20} color={theme.colors.primary} />
+            <Text
+              style={[styles.label, { color: theme.colors.textPrimary }]}
+              numberOfLines={2}>
+              {action.label}
             </Text>
           </AnimatedPressable>
-        );
-      })}
+          {index < actions.length - 1 && (
+            <View style={[styles.divider, { backgroundColor: theme.colors.divider }]} />
+          )}
+        </React.Fragment>
+      ))}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  item: { alignItems: 'center', gap: 6, flex: 1 },
-  iconWrap: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  item: {
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 7,
+    flex: 1,
+    minHeight: 68,
+    paddingHorizontal: 2,
   },
-  label: { fontSize: 12, fontWeight: '600' },
+  divider: { width: StyleSheet.hairlineWidth, height: 34 },
+  label: { fontSize: 11, fontWeight: '600' },
 });

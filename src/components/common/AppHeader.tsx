@@ -30,7 +30,12 @@ export const AppHeader: React.FC<Props> = ({ onMenu, actions = [], showLogo = tr
 
       <View style={styles.left}>
         {onMenu && (
-          <Pressable onPress={onMenu} hitSlop={10} style={styles.iconBtn} accessibilityLabel="Open menu">
+          <Pressable
+            onPress={onMenu}
+            hitSlop={10}
+            style={styles.iconBtn}
+            accessibilityRole="button"
+            accessibilityLabel="Open menu">
             <Icon name="menu" size={26} color={ON_NAVY} />
           </Pressable>
         )}
@@ -48,6 +53,7 @@ export const AppHeader: React.FC<Props> = ({ onMenu, actions = [], showLogo = tr
             onPress={a.onPress}
             hitSlop={10}
             style={styles.iconBtn}
+            accessibilityRole="button"
             accessibilityLabel={a.accessibilityLabel}>
             <Icon name={a.icon} size={25} color={ON_NAVY} />
           </Pressable>

@@ -35,8 +35,10 @@ export const ContinueReading: React.FC<Props> = ({ items, onOpen }) => {
           <AnimatedPressable
             onPress={() => onOpen(item.date, item.language)}
             android_ripple={{ color: theme.colors.surfaceVariant }}
-            style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-            <RemoteImage uri={item.previewUrl} style={styles.cover} radius={10} />
+            accessibilityRole="button"
+            accessibilityLabel={`${item.name || 'Edition'}, ${date.full}, ${item.language}`}
+            style={[styles.card, { borderBottomColor: theme.colors.divider }]}>
+            <RemoteImage uri={item.previewUrl} style={styles.cover} />
             <View style={styles.body}>
               <Text style={[styles.name, { color: theme.colors.textPrimary }]} numberOfLines={2}>
                 {item.name || 'Edition'}
@@ -60,10 +62,9 @@ const styles = StyleSheet.create({
   card: {
     width: 250,
     flexDirection: 'row',
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
-    padding: 10,
+    paddingBottom: 10,
     gap: 12,
     alignItems: 'center',
   },

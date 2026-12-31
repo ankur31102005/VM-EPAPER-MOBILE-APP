@@ -7,7 +7,6 @@ import { View, Image, StyleSheet, ImageStyle } from 'react-native';
  * seat it on a white rounded surface to stay legible.
  */
 // Relative require (not the @assets alias) so Metro/Jest resolve the binary asset.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const LOGO = require('../../assets/images/logo.png');
 const ASPECT = 222 / 56; // width / height of the source asset
 
@@ -38,13 +37,8 @@ export const BrandLogo: React.FC<Props> = ({ width = 180, variant = 'plain' }) =
 const styles = StyleSheet.create({
   pill: {
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 22,
-    paddingVertical: 16,
-    borderRadius: 18,
-    elevation: 8,
-    shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 4,
   },
 });
