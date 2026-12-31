@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ArticleScreen } from '@screens/Article/ArticleScreen';
 import { ThemeProvider } from '@context/ThemeContext';
+import { LanguageProvider } from '@context/LanguageContext';
 import { epaperApi } from '@services/api/epaperApi';
 import type { ArticleDetail } from '@app-types/epaper';
 
@@ -40,7 +41,9 @@ const renderArticle = () => {
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={client}>
         <ThemeProvider>
+        <LanguageProvider>
           <ArticleScreen navigation={{ goBack: jest.fn(), navigate: jest.fn() } as any} route={route} />
+        </LanguageProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>,
@@ -91,6 +94,8 @@ describe('ArticleScreen', () => {
     await waitFor(() => expect(getByText('Big Headline')).toBeTruthy());
 
     fireEvent.press(getByLabelText('Listen to article'));
+    await waitFor(() => expect(getByText('English')).toBeTruthy());
+    fireEvent.press(getByText('English'));
     await waitFor(() => expect(TrackPlayer.play).toHaveBeenCalled());
   });
 });

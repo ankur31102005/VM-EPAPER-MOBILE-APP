@@ -1,16 +1,15 @@
 /**
  * Vidyarthi Mitra brand palette — derived from the official logo.
- * Brand seeds: Navy #1F3A5C (structure) + Orange #F5821F (accent).
+ * Logo tones: deep navy + silver/steel blue.
  * Material Design 3 aligned tokens, with light + dark variants.
  */
 
 export const brand = {
-  navy: '#1F3A5C',
-  navyDark: '#152943',
-  navyLight: '#2E5486',
-  orange: '#F5821F',
-  orangeDark: '#D96D0C',
-  orangeLight: '#FF9E45',
+  navy: '#1E2D50',
+  navyDark: '#14213D',
+  navyLight: '#3A4F7A',
+  silver: '#8C96AA',
+  silverLight: '#C8CDD8',
 } as const;
 
 export const lightColors = {
@@ -18,13 +17,13 @@ export const lightColors = {
   primary: brand.navy,
   primaryDark: brand.navyDark,
   onPrimary: '#FFFFFF',
-  primaryContainer: '#D7E3F5',
-  onPrimaryContainer: '#0B1A2C',
+  primaryContainer: '#DCE4F2',
+  onPrimaryContainer: '#0E1A33',
 
-  accent: '#2563EB',
+  accent: '#3A5F95',
   onAccent: '#FFFFFF',
-  accentContainer: '#DBEAFE',
-  onAccentContainer: '#1E3A8A',
+  accentContainer: '#D9E6F7',
+  onAccentContainer: '#162A4A',
 
   // Surfaces
   background: '#F7F8FA',
@@ -42,7 +41,7 @@ export const lightColors = {
   // Utility
   border: '#E4E7EC',
   divider: '#EDEFF3',
-  overlay: 'rgba(21, 41, 67, 0.55)',
+  overlay: 'rgba(20, 33, 61, 0.55)',
   skeleton: '#E9ECF1',
 
   // Status
@@ -53,16 +52,16 @@ export const lightColors = {
 };
 
 export const darkColors: AppColors = {
-  primary: '#8FB4E6',
+  primary: '#A9BBDD',
   primaryDark: brand.navyDark,
-  onPrimary: '#0B1A2C',
-  primaryContainer: '#2E5486',
-  onPrimaryContainer: '#D7E3F5',
+  onPrimary: '#0E1A33',
+  primaryContainer: '#344A73',
+  onPrimaryContainer: '#DCE4F2',
 
-  accent: '#60A5FA',
-  onAccent: '#0A1A2F',
-  accentContainer: '#1E3A5F',
-  onAccentContainer: '#DBEAFE',
+  accent: '#8FAED6',
+  onAccent: '#0E1A33',
+  accentContainer: '#24385A',
+  onAccentContainer: '#D9E6F7',
 
   background: '#0E141B',
   surface: '#161D26',
@@ -83,7 +82,7 @@ export const darkColors: AppColors = {
   success: '#4FBF7C',
   warning: '#F2B833',
   error: '#F06A6A',
-  info: '#8FB4E6',
+  info: '#A9BBDD',
 };
 
 export type AppColors = { [K in keyof typeof lightColors]: string };

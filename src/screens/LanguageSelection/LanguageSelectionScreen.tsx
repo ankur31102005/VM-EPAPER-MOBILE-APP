@@ -20,9 +20,9 @@ import { createStyles } from './styles';
 type Props = NativeStackScreenProps<RootStackParamList, 'LanguageSelection'>;
 
 const ACCENTS: Record<string, string> = {
-  Hindi: '#F5821F',
-  Marathi: '#1F3A5C',
-  English: '#2E9E5B',
+  Hindi: '#1E2D50',
+  Marathi: '#3A4F7A',
+  English: '#8C96AA',
 };
 
 export const LanguageSelectionScreen: React.FC<Props> = ({ navigation, route }) => {
@@ -65,9 +65,9 @@ export const LanguageSelectionScreen: React.FC<Props> = ({ navigation, route }) 
                 style={[
                   styles.card,
                   {
-                    borderColor: isSelected ? '#2563EB' : theme.colors.border,
+                    borderColor: isSelected ? '#3A5F95' : theme.colors.border,
                     borderWidth: isSelected ? 2 : 1,
-                    backgroundColor: isSelected ? '#2563EB14' : theme.colors.surface,
+                    backgroundColor: isSelected ? '#3A5F9514' : theme.colors.surface,
                   },
                 ]}>
                 <View style={[styles.dot, { backgroundColor: accent }]} />
@@ -75,7 +75,7 @@ export const LanguageSelectionScreen: React.FC<Props> = ({ navigation, route }) 
                   <Text style={styles.native}>{lang.label}</Text>
                   <Text style={styles.english}>{lang.english}</Text>
                 </View>
-                {isSelected && <Icon name="check-circle" size={24} color="#2563EB" />}
+                {isSelected && <Icon name="check-circle" size={24} color="#3A5F95" />}
               </AnimatedPressable>
             );
           })}

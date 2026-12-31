@@ -11,9 +11,9 @@ interface Props {
 }
 
 const ACCENTS: Record<string, string> = {
-  Hindi: '#F5821F',
-  Marathi: '#1F3A5C',
-  English: '#2E9E5B',
+  Hindi: '#1E2D50',
+  Marathi: '#3A4F7A',
+  English: '#8C96AA',
 };
 
 /**
@@ -58,3 +58,4 @@ const styles = StyleSheet.create({
   english: { fontSize: 12 },
   arrow: { position: 'absolute', top: 8, right: 8 },
 });
+

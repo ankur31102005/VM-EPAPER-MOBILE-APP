@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ReaderScreen } from '@screens/Reader/ReaderScreen';
 import { ThemeProvider } from '@context/ThemeContext';
+import { LanguageProvider } from '@context/LanguageContext';
 import { epaperApi } from '@services/api/epaperApi';
 import type { EditionDetail } from '@app-types/epaper';
 
@@ -37,7 +38,9 @@ const renderReader = (navigation: any) => {
     <SafeAreaProvider initialMetrics={metrics}>
       <QueryClientProvider client={client}>
         <ThemeProvider>
+        <LanguageProvider>
           <ReaderScreen navigation={navigation} route={route} />
+        </LanguageProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </SafeAreaProvider>,

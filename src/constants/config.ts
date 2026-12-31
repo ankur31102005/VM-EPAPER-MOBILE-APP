@@ -1,6 +1,6 @@
 export const APP_NAME = 'Vidyarthi Mitra ePaper';
 
-export const APP_VERSION = '1.3';
+export const APP_VERSION = '2.2.0';
 
 export const API_BASE_URL = 'https://vidyarthimitra.org/api/epaper';
 

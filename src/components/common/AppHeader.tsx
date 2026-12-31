@@ -17,7 +17,7 @@ interface Props {
 }
 
 // Fixed brand navy so the app bar looks the same in light & dark themes.
-const NAVY = '#1F3A5C';
+const NAVY = '#1E2D50';
 const ON_NAVY = '#FFFFFF';
 
 /** Branded top app bar: hamburger + logo chip + right-side action icons. */

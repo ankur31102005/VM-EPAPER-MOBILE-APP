@@ -83,7 +83,7 @@ export const HomeScreen: React.FC = () => {
   // Latest News · By Date · Download · Bookmarks.
   const quickActions: QuickAction[] = [
     { key: 'news', label: t('action.latestNews'), icon: 'newspaper-variant-outline', color: '#DC2626', onPress: () => navigation.navigate(ROUTES.LatestNews as never) },
-    { key: 'byDate', label: t('action.byDate'), icon: 'calendar-blank-outline', color: '#2563EB', onPress: () => setDatePickerVisible(true) },
+    { key: 'byDate', label: t('action.byDate'), icon: 'calendar-blank-outline', color: '#3A5F95', onPress: () => setDatePickerVisible(true) },
     { key: 'download', label: t('action.download'), icon: 'download-outline', color: '#059669', onPress: () => navigation.navigate(ROUTES.Downloads as never) },
     { key: 'bookmarks', label: t('action.bookmarks'), icon: 'bookmark-outline', color: '#D97706', onPress: () => navigation.navigate(ROUTES.Bookmarks as never) },
   ];
@@ -125,7 +125,7 @@ export const HomeScreen: React.FC = () => {
 
         {/* Today's ePaper hero */}
         <Section index={2} style={styles.section}>
-          <SectionHeader title={t('home.today')} icon="book-open-page-variant" color="#2563EB" />
+          <SectionHeader title={t('home.today')} icon="book-open-page-variant" color="#3A5F95" />
           {latest.isLoading ? (
             <View style={styles.heroSkeleton}>
               <Skeleton height={330} radius={22} />
@@ -208,3 +208,4 @@ export const HomeScreen: React.FC = () => {
     </View>
   );
 };
+

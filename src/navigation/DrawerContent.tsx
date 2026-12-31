@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitials: { fontSize: 30, fontWeight: '800', color: '#1F3A5C' },
+  avatarInitials: { fontSize: 30, fontWeight: '800', color: '#1E2D50' },
   hi: { fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
   guest: { fontSize: 18, fontWeight: '800', letterSpacing: 0.5 },
   authRow: { flexDirection: 'row', marginTop: 16 },

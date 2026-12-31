@@ -71,7 +71,7 @@ export const ProfileScreen: React.FC = () => {
     }
   };
 
-  const styles = createStyles(theme);
+  const styles = createStyles();
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -202,7 +202,7 @@ const Field: React.FC<{ theme: AppTheme; label: string; icon: string; children: 
   </View>
 );
 
-const createStyles = (t: AppTheme) =>
+const createStyles = () =>
   StyleSheet.create({
     container: { flex: 1 },
     flex: { flex: 1 },

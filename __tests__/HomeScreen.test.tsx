@@ -6,6 +6,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { HomeScreen } from '@screens/Home/HomeScreen';
 import { ThemeProvider } from '@context/ThemeContext';
+import { LanguageProvider } from '@context/LanguageContext';
 import { epaperApi } from '@services/api/epaperApi';
 import type { EditionDetail, EditionSummary } from '@app-types/epaper';
 
@@ -38,12 +39,14 @@ const renderHome = () => {
   return render(
     <QueryClientProvider client={client}>
       <ThemeProvider>
+        <LanguageProvider>
         <NavigationContainer>
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={HomeScreen} />
           </Stack.Navigator>
         </NavigationContainer>
-      </ThemeProvider>
+      </LanguageProvider>
+        </ThemeProvider>
     </QueryClientProvider>,
   );
 };

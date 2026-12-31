@@ -72,7 +72,7 @@ export const SettingsScreen: React.FC = () => {
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Account */}
         <Group title={t('settings.account')} theme={theme}>
-          <Row theme={theme} icon="account-edit" tint="#2563EB" label={t('settings.editProfile')}
+          <Row theme={theme} icon="account-edit" tint="#3A5F95" label={t('settings.editProfile')}
             onPress={() => navigation.navigate(ROUTES.Profile)} />
           <Row theme={theme} icon="bell-outline" tint="#F59E0B" label={t('settings.notifications')} last
             onPress={() => navigation.navigate(ROUTES.Notifications)} />
@@ -180,3 +180,4 @@ const gStyles = StyleSheet.create({
   label: { flex: 1, fontSize: 15, fontWeight: '600' },
   value: { fontSize: 14, marginRight: 4 },
 });
+

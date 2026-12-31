@@ -12,7 +12,7 @@
     "test": "jest",
     "lint": "eslint . --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
-    "postinstall": "react-native-bootsplash generate src/assets/images/logo.png --background=#1F3A5C --logo-width=180 || echo 'run bootsplash generate after adding logo'"
+    "postinstall": "react-native generate-bootsplash src/assets/images/logo.png --background=#1E2D50 --logo-width=180 --platforms=android --project-type=bare"
   },
   "dependencies": {
     "@react-native-community/netinfo": "11.4.1",
@@ -73,6 +73,9 @@
     "preset": "react-native",
     "setupFiles": [
       "./jest.setup.js"
+    ],
+    "setupFilesAfterEnv": [
+      "./jest.clear.js"
     ],
     "testPathIgnorePatterns": [
       "/node_modules/",

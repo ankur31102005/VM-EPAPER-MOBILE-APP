@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 
 interface Props {
-  /** Hex color stops, top → bottom (e.g. ['#0EA5E9','#2563EB','#1E40AF']). */
+  /** Hex color stops, top → bottom (e.g. ['#14213D','#1E2D50','#3A4F7A']). */
   colors: string[];
   /** Number of interpolation bands — higher = smoother. */
   bands?: number;
@@ -43,5 +43,6 @@ export const GradientBackground: React.FC<Props> = ({ colors, bands = 28 }) => {
   );
 };
 
-/** The app's brand blue gradient (sky → blue → indigo). */
-export const BRAND_GRADIENT = ['#0EA5E9', '#2563EB', '#1E40AF'];
+/** The app's brand gradient (navy → steel → slate), derived from the logo. */
+export const BRAND_GRADIENT = ['#14213D', '#1E2D50', '#3A4F7A'];
+

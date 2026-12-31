@@ -25,7 +25,7 @@ import type { RootStackParamList } from '@navigation/types';
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
 const MIN_SPLASH_MS = 1400; // keep branding on screen a beat (2-3s total, incl. native splash)
-const SPLASH_GRADIENT = ['#1E3A8A', '#2563EB', '#0EA5E9'];
+const SPLASH_GRADIENT = ['#14213D', '#1E2D50', '#3A4F7A'];
 
 /** A single softly drifting background orb (subtle particle/wave feel). */
 const Orb: React.FC<{ size: number; left: number; top: number; delay: number; dx: number; dy: number }> = ({
@@ -121,7 +121,7 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#1E3A8A" translucent />
+      <StatusBar barStyle="light-content" backgroundColor="#14213D" translucent />
       <GradientBackground colors={SPLASH_GRADIENT} bands={36} />
 
       {/* Drifting background orbs (subtle particle/wave) */}
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#1E3A8A',
+    backgroundColor: '#14213D',
     overflow: 'hidden',
   },
   center: { alignItems: 'center' },
@@ -193,3 +193,4 @@ const styles = StyleSheet.create({
     letterSpacing: 0.6,
   },
 });
+

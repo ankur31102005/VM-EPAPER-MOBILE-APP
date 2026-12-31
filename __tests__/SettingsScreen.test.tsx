@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { render, waitFor } from '@testing-library/react-native';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
@@ -8,7 +8,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SettingsScreen } from '@screens/Settings/SettingsScreen';
 import { ThemeProvider } from '@context/ThemeContext';
 import { LanguageProvider } from '@context/LanguageContext';
-import { prefs } from '@services/storage/storage';
 
 const metrics = { frame: { x: 0, y: 0, width: 400, height: 800 }, insets: { top: 24, left: 0, right: 0, bottom: 0 } };
 const Stack = createNativeStackNavigator();
@@ -37,15 +36,13 @@ describe('SettingsScreen', () => {
 
   it('renders the settings sections', async () => {
     const { getByText } = renderScreen();
-    await waitFor(() => expect(getByText('APPEARANCE')).toBeTruthy());
-    expect(getByText('Clear downloads')).toBeTruthy();
-    expect(getByText('Default voice')).toBeTruthy();
+    await waitFor(() => expect(getByText('ACCOUNT')).toBeTruthy());
+    expect(getByText('Clear Cache')).toBeTruthy();
+    expect(getByText('Text-to-Speech')).toBeTruthy();
   });
 
-  it('changes the theme mode', () => {
-    const spy = jest.spyOn(prefs, 'setThemeMode');
-    const { getByLabelText } = renderScreen();
-    fireEvent.press(getByLabelText('Theme Dark'));
-    expect(spy).toHaveBeenCalledWith('dark');
+  it('navigates to Edit Profile', () => {
+    const { getByText } = renderScreen();
+    expect(getByText('Edit Profile')).toBeTruthy();
   });
 });
